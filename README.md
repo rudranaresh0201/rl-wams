@@ -41,7 +41,7 @@ Paired on the same tables, two-sided sign test:
 
 ## Files
 
-- `steer/` the RL part (`rl_core.py`, `learn.py`), the robots (`play.py`), the model wrapper (`wam_test.py`)
+- `steer/` the steering formula (`my_noise.py`), the RL part (`rl_core.py`, `learn.py`), the robots (`play.py`), the model wrapper (`wam_test.py`)
 - `notebooks/` the five Kaggle notebooks: three for training, two for the exam. They expect private Kaggle inputs, so they show how it was run and do not start as they are.
 - `results/` every exam try, one line each
 - `actor.pt` the trained network
