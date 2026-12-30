@@ -4,6 +4,8 @@ A small replication of [LoRN (Wei Liu, Abrar Anwar, Huihua Zhao, Soha Pouya, Yan
 
 The robot is driven by `lerobot/Cosmos3-Edge-Policy-LIBERO`, a 4.6B world-action model. It is a flow-matching model: it starts from noise and turns it in 8 steps into a short imagined video plus the robot's moves. Here the whole model stays frozen, the action part too. A 1M-parameter SAC network looks at the camera view and the joints and outputs 32 numbers, which steer the 38,400 values of the *video* noise it starts from. The action noise stays random.
 
+![Where RL plugs into the model](diagram.png)
+
 Task: LIBERO-90, task 13, "put the black bowl at the front on the plate". The only reward is success.
 
 ## Result
@@ -45,7 +47,7 @@ Paired on the same tables, two-sided sign test:
 - `notebooks/` the five Kaggle notebooks: three for training, two for the exam. They expect private Kaggle inputs, so they show how it was run and do not start as they are.
 - `results/` every exam try, one line each
 - `actor.pt` the trained network
-- `video/` the code that draws the clips from the recorded tries. The simulator scene and the recordings are not included, they are too large.
+- `video/` the code that draws the diagram and the clips from the recorded tries. The simulator scene and the recordings are not included, they are too large.
 
 ## Credits
 

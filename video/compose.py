@@ -48,8 +48,8 @@ def wall(out, folder, tables, title, secs=7, hold=1, step=4, note="", left="orig
         f.add(im, 2 if i < N else int(hold * FPS))
     f.close()
 def ease(x): x = min(max(x, 0), 1); return x * x * (3 - 2 * x)
-def main_video(out, q, states, films, tiles_at, scores, title, a, b, speed, bad_at, decisions=(0, 1, 2, 3), hold=.7, clean=2.0, film=2.6, end=2.3, tag="", part=0):
-    """One table: both tries side by side -> rewind -> the starting noise of both, cleaned in 8 steps into the imagined film -> score on all tables. scores: (random, RL, tables), read from the exam files."""
+def main_video(out, q, states, films, tiles_at, scores, title, a, b, speed, bad_at, decisions=(0, 1, 2, 3), hold=.7, film=2.6, end=2.3, tag="", part=0):
+    """One table: both tries side by side -> rewind -> the starting noise of both, turned in 8 steps into the imagined film -> score on all tables. scores: (random, RL, tables), read from the exam files."""
     n = int((b - a) / (20 * speed) * FPS); T = [a + i * 20 * speed / FPS for i in range(n + 1)]; D = [dict(np.load(f"{states}/{q}_{k}.npz")) for k in ("original", "trained")]; assert not D[0]["ok"] and D[1]["ok"]
     def pack(x): c = io.BytesIO(); Image.fromarray(x).save(c, "JPEG", quality=97, subsampling=0); return c
     if part in (0, 1): m, s = redraw.load(f"{HERE}/look_scene/scene.mjb"); P = [[pack(x) for x in redraw.frames(m, s, d, CAM(), PW, PH, T)] for d in D]; del m, s
@@ -69,10 +69,11 @@ def main_video(out, q, states, films, tiles_at, scores, title, a, b, speed, bad_
     pic = lambda i: [Image.open(P[j][i]).convert("RGB") for j in (0, 1)]; real = f"simulation  ·  one table  ·  ring added for viewers  ·  {speed:g}x speed"
     for i, t in enumerate(T if part in (0, 1) else []): page(pic(i), real, t >= bad_at, t >= last or i == n, 1 if i < n else int(hold * FPS))
     for i in np.linspace(n, 0, 14).astype(int) if part in (0, 1) else []: page(pic(i), "", chip="rewind")
-    first = pic(0) if part in (0, 1) else None; N = int(clean * FPS); wait = int(.5 * FPS); wob = lambda i: 16 - abs(16 - (i // 2) % 32)
-    for i in range(8 if part in (0, 1) else 0): page([Image.blend(first[j], dream(j, 0, 0, wob(i)), ease((i + 1) / 8)) for j in (0, 1)], "", chip="starting noise")
-    for i in range(wait + N if part in (0, 2) else 0):          # the later cleaning steps change the most, so they get more time
-        x = 8 * max(0, (i - wait) / (N - 1)) ** .75 if i > wait else 0; lo = min(int(x), 7); w = x - lo; fr = wob(8 + i) if i < wait + N - 34 else max(0, min(16, (wait + N - 1 - i) // 2)); page([Image.blend(dream(j, 0, lo, fr), dream(j, 0, lo + 1, fr), w) for j in (0, 1)], "", chip="starting noise" if x == 0 else f"cleaning step {min(lo + 1, 8)} of 8")
+    if part in (0, 2):          # the model's own numbers for the imagined video, main camera: 4 moments x 48 channels of 10 x 10, one pixel per number. Hard cuts, nothing is blended
+        A = [np.load(f"{films}/latent_{q}_{k}.npy").astype(np.float32) for k in ("original", "trained")]
+        def static(a):
+            t = a[:, 1:, :, :10][..., ::-1].transpose(1, 0, 2, 3).reshape(12, 16, 10, 10).transpose(0, 2, 1, 3).reshape(120, 160); im = Image.new("RGB", (PW, PH), BG); im.paste(Image.fromarray(((t + 2.5) / 5 * 255).clip(0, 255).astype(np.uint8)).resize((800, 600), Image.NEAREST), ((PW - 800) // 2, 140)); return im
+        for st in range(9): page([static(a[st]) for a in A], "", chip="starting noise" if st == 0 else f"flow-matching step {st} of 8", k=int((.9 if st == 0 else .17 if st < 6 else .27) * FPS))
     L = [(d, i) for d in decisions for i in range(17)]; K = int(film * FPS)
     for i in range(K if part in (0, 2) else 0): d, fr = L[min(int(i * len(L) / K), len(L) - 1)]; page([dream(j, d, 8, fr) for j in (0, 1)], "", chip="imagined by the model, 160 x 160 pixels", k=1 if i < K - 1 else 12)
     if part in (1, 2): return f.close()
