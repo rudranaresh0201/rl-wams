@@ -1,4 +1,4 @@
-"""diagram.py   How the RL part plugs into the frozen world-action model. Every picture in it is from the exam (table 900)."""
+"""diagram.py   How the RL part plugs into the frozen world-action model. The pictures, the video noise and the 32 numbers are from the exam (table 900, third decision); the small action noise square is only a symbol."""
 import io, os, sys, zipfile, numpy as np; from PIL import Image, ImageDraw, ImageFont, ImageOps
 V = os.path.dirname(os.path.abspath(__file__)) + "/"; K = 2; BG, INK, DIM, LINE, BOX, GO = (14, 14, 14), (240, 240, 236), (158, 158, 154), (120, 120, 118), (27, 27, 27), (72, 199, 116)
 im = Image.new("RGB", (1920 * K, 1080 * K), BG); d = ImageDraw.Draw(im)
