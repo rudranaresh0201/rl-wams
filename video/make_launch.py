@@ -1,0 +1,5 @@
+"""make_launch.py main TABLE A B SPEED BAD_AT | wall   The two launch clips. Scores come from the exam files, never typed in."""
+import sys, os, json, glob; V = os.path.dirname(os.path.abspath(__file__)) + "/"; sys.path.insert(0, V); import compose as c
+R = {(d["kind"], d["seed"]): d["ok"] for h in ("exam1", "exam2") for p in glob.glob(f"{V}../results/{h}/eval_*.jsonl") for d in map(json.loads, open(p))}; T = range(900, 1000); score = [sum(R[k, s] for s in T) for k in ("original", "trained")]; print("scores", score)
+if sys.argv[1] == "main": q, a, b, sp, bad = int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]), int(sys.argv[6]); part = int(sys.argv[7]); c.main_video(f"{V}part_{q}_{part}.mp4", q, V + "exam/states", V + "film", V + "exam/tiles", (*score, 100), "Can RL steer a world-action model's noise to get better actions?", a, b, sp, bad, tag="simulation  ·  the same 100 tables for both", part=part)
+else: c.wall(V + "wall.mp4", V + "exam/tiles", list(T), "The same 100 tables, every try", secs=7, hold=1.2, note="simulation  ·  2.9x speed")
